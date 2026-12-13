@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Kaiko Focus</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef5f1;
+    --bg2:#e3efe8;
+    --surface:#ffffff;
+    --surface2:#f4faf6;
+    --ink:#1c2b26;
+    --ink-soft:#5a6f66;
+    --line:#d5e4da;
+    --accent:#3f7d63;
+    --accent-ink:#ffffff;
+    --accent-soft:#dcefe3;
+    --gold:#c99a2e;
+    --danger:#c4503f;
+    --danger-soft:#fbe9e5;
+    --ok:#2f7d4f;
+    --ok-soft:#e2f3e7;
+    --shadow:0 10px 30px rgba(28,60,45,.10);
+    --radius:20px;
+    --pad-coral:#e0785f;
+    --pad-sky:#5b93b8;
+    --pad-sage:#5da271;
+    --pad-amber:#dfa92e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101a16;
+      --bg2:#0c1411;
+      --surface:#1a2621;
+      --surface2:#212f29;
+      --ink:#e8f1ec;
+      --ink-soft:#9db3a8;
+      --line:#2e4239;
+      --accent:#6fbf97;
+      --accent-ink:#0e1a14;
+      --accent-soft:#243a30;
+      --gold:#e0b84e;
+      --danger:#e88a76;
+      --danger-soft:#3d2622;
+      --ok:#7fd6a2;
+      --ok-soft:#22392c;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --pad-coral:#e0785f;
+      --pad-sky:#5b93b8;
+      --pad-sage:#5da271;
+      --pad-amber:#dfa92e;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Nunito","IBM Plex Sans Arabic",system-ui,sans-serif;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  [dir="rtl"] body, [dir="rtl"] button, [dir="rtl"] input{font-family:"IBM Plex Sans Arabic","Nunito",system-ui,sans-serif}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  /* Top bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:40px;height:40px;border-radius:13px;background:var(--accent);display:grid;place-items:center;flex:none}
+  .brand-mark svg{width:22px;height:22px}
+  .brand-name{font-weight:900;font-size:1.05rem;letter-spacing:.2px;line-height:1.1}
+  .brand-sub{font-size:.78rem;color:var(--ink-soft);font-weight:700}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .icon-btn{
+    min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;
+    background:var(--surface);border:1.5px solid var(--line);
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    font-weight:800;font-size:.85rem;color:var(--ink);
+  }
+  .icon-btn svg{width:19px;height:19px;flex:none}
+  .icon-btn[aria-pressed="false"] .sound-on{display:none}
+  .icon-btn[aria-pressed="true"] .sound-off{display:none}
+  /* Views */
+  .view{display:none}
+  .view.active{display:block;animation:fadeIn .25s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .view.active{animation:none}
+    *{transition:none !important}
+  }
+  /* Hero */
+  .hero{text-align:center;padding:26px 8px 6px}
+  .hero h1{font-size:2.1rem;font-weight:900;margin:0 0 8px;line-height:1.15}
+  .hero p{margin:0 auto;max-width:40ch;color:var(--ink-soft);font-size:1rem;font-weight:600;line-height:1.55}
+  .hero-pads{display:flex;justify-content:center;gap:10px;margin:22px 0 4px}
+  .hero-pads span{width:34px;height:34px;border-radius:11px;display:block}
+  .hp1{background:var(--pad-coral)} .hp2{background:var(--pad-sky)} .hp3{background:var(--pad-sage)} .hp4{background:var(--pad-amber)}
+  /* Stat cards */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+  .stat{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 8px;text-align:center;box-shadow:var(--shadow)}
+  .stat .num{font-size:1.45rem;font-weight:900;line-height:1.1}
+  .stat .lbl{font-size:.74rem;font-weight:800;color:var(--ink-soft);margin-top:3px}
+  /* Cards & buttons */
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.08rem;font-weight:900}
+  .card p{margin:0;color:var(--ink-soft);font-weight:600;line-height:1.55;font-size:.94rem}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    min-height:56px;border-radius:16px;font-size:1.05rem;font-weight:900;
+    padding:12px 18px;transition:transform .08s ease, filter .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:21px;height:21px;flex:none}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-soft{background:var(--accent-soft);color:var(--ink)}
+  .btn-ghost{background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}
+  .btn-row{display:grid;gap:10px;margin-top:12px}
+  .btn-row.two{grid-template-columns:1fr 1fr}
+  label.field-lbl{display:block;font-weight:800;font-size:.88rem;margin-bottom:7px}
+  input[type="text"]{
+    width:100%;padding:12px 14px;border-radius:13px;border:1.5px solid var(--line);
+    background:var(--surface2);color:var(--ink);font-family:inherit;font-size:1rem;font-weight:700;
+  }
+  input[type="text"]:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .daily-note{font-size:.82rem;font-weight:800;color:var(--gold);margin-top:8px;text-align:center;min-height:1.1em}
+  .link-btn{display:block;margin:14px auto 0;font-weight:800;color:var(--accent);font-size:.95rem;min-height:44px;padding:10px 16px}
+  /* Game */
+  .hud{display:flex;gap:10px;margin:14px 0 6px}
+  .hud .stat{flex:1;padding:11px 6px}
+  .hud .stat .num{font-size:1.25rem}
+  .lives{display:flex;justify-content:center;gap:5px;margin:10px 0 2px;min-height:24px}
+  .lives svg{width:24px;height:24px}
+  .lives .heart-off{opacity:.18}
+  .status{
+    text-align:center;font-weight:900;font-size:1.12rem;min-height:2.6em;
+    display:flex;align-items:center;justify-content:center;padding:6px 10px;line-height:1.35;
+  }
+  .status.good{color:var(--ok)}
+  .status.bad{color:var(--danger)}
+  .progress-dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:2px 0 14px;min-height:10px}
+  .progress-dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+  .progress-dots i.done{background:var(--accent)}
+  .progress-dots i.next{background:var(--gold)}
+  .pads{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:420px;margin:0 auto;
+  }
+  .pad{
+    aspect-ratio:1/1;border-radius:26px;border:none;min-height:120px;
+    position:relative;transition:filter .12s ease, transform .08s ease, opacity .2s;
+    box-shadow:inset 0 -8px 0 rgba(0,0,0,.14), var(--shadow);
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .pad small{
+    position:absolute;inset-inline-start:14px;top:12px;font-weight:900;font-size:.8rem;
+    color:rgba(255,255,255,.85);
+  }
+  .pad[data-pad="0"]{background:var(--pad-coral)}
+  .pad[data-pad="1"]{background:var(--pad-sky)}
+  .pad[data-pad="2"]{background:var(--pad-sage)}
+  .pad[data-pad="3"]{background:var(--pad-amber)}
+  .pads.locked .pad{opacity:.55;pointer-events:none}
+  .pad.lit{filter:brightness(1.45) saturate(1.2);transform:scale(1.04)}
+  .pad.pressed{filter:brightness(1.3);transform:scale(.97)}
+  .pad.wrong{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .game-actions{max-width:420px;margin:18px auto 0}
+  /* Result */
+  .result-hero{text-align:center;padding:20px 0 4px}
+  .result-hero .big{font-size:2rem;font-weight:900;margin:0 0 4px}
+  .result-hero p{color:var(--ink-soft);font-weight:700;margin:0}
+  .new-best{
+    display:none;margin:14px auto 0;width:fit-content;background:var(--ok-soft);color:var(--ok);
+    font-weight:900;padding:8px 16px;border-radius:999px;font-size:.9rem;
+  }
+  .new-best.show{display:block}
+  /* Leaderboard */
+  .lb-list{list-style:none;margin:0;padding:0}
+  .lb-list li{
+    display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);
+  }
+  .lb-list li:last-child{border-bottom:none}
+  .lb-rank{width:32px;height:32px;border-radius:10px;background:var(--surface2);border:1.5px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:.9rem;flex:none}
+  .lb-list li.top .lb-rank{background:var(--gold);color:#231a00;border-color:transparent}
+  .lb-name{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-meta{font-size:.78rem;color:var(--ink-soft);font-weight:700}
+  .lb-score{font-weight:900;font-size:1.05rem}
+  .empty-note{text-align:center;color:var(--ink-soft);font-weight:700;padding:22px 8px;line-height:1.6}
+  .section-head{display:flex;align-items:center;gap:10px;margin:18px 0 12px}
+  .section-head h2{margin:0;font-size:1.3rem;font-weight:900;flex:1}
+  .back-btn{min-width:44px;min-height:44px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center}
+  .back-btn svg{width:20px;height:20px}
+  [dir="rtl"] .back-btn svg{transform:scaleX(-1)}
+  /* About */
+  .steps{list-style:none;margin:12px 0 0;padding:0;counter-reset:step}
+  .steps li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink-soft);line-height:1.55}
+  .steps li:last-child{border-bottom:none}
+  .steps .n{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--ink);font-weight:900;display:grid;place-items:center;flex:none;font-size:.9rem}
+  .disclaimer{
+    margin-top:16px;background:var(--surface2);border:1.5px dashed var(--line);border-radius:14px;
+    padding:14px;font-size:.85rem;font-weight:700;color:var(--ink-soft);line-height:1.6;text-align:center;
+  }
+  .user-line{text-align:center;font-size:.82rem;color:var(--ink-soft);font-weight:700;margin-top:14px;min-height:1.2em}
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
+    background:var(--ink);color:var(--bg);font-weight:800;font-size:.92rem;
+    padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+    z-index:50;max-width:88vw;text-align:center;box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (min-width:640px){
+    .hero h1{font-size:2.5rem}
+    .pad{min-height:150px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" fill="#fff"/><circle cx="12" cy="12" r="7.5" stroke="#fff" stroke-width="2" opacity=".55"/><circle cx="12" cy="12" r="10.5" stroke="#fff" stroke-width="1.6" opacity=".25"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Kaiko Focus</div>
+        <div class="brand-sub" data-i18n="brandSub">A calm memory game</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Sound">
+        <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+      </button>
+      <button class="icon-btn" id="langBtn" aria-label="Language">عربي</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <h1 data-i18n="heroTitle">Train your memory, one calm tap at a time</h1>
+      <p data-i18n="heroText">Watch the colored pads light up, then repeat the pattern from memory. Each level adds one more step.</p>
+      <div class="hero-pads" aria-hidden="true"><span class="hp1"></span><span class="hp2"></span><span class="hp3"></span><span class="hp4"></span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="statBestScore">0</div><div class="lbl" data-i18n="bestScore">Best score</div></div>
+      <div class="stat"><div class="num" id="statBestLevel">0</div><div class="lbl" data-i18n="bestLevel">Best level</div></div>
+      <div class="stat"><div class="num" id="statStreak">0</div><div class="lbl" data-i18n="dayStreak">Day streak</div></div>
+    </div>
+
+    <div class="card">
+      <label class="field-lbl" for="nicknameInput" data-i18n="nicknameLbl">Your nickname (for the leaderboard)</label>
+      <input type="text" id="nicknameInput" maxlength="20" autocomplete="off" />
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="startBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8z"/></svg>
+        <span data-i18n="startGame">Start game</span>
+      </button>
+      <button class="btn btn-soft" id="dailyBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span data-i18n="dailyChallenge">Daily Challenge</span>
+      </button>
+      <div class="daily-note" id="dailyNote"></div>
+      <div class="btn-row two" style="margin-top:2px">
+        <button class="btn btn-ghost" id="lbBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>
+          <span data-i18n="leaderboard">Leaderboard</span>
+        </button>
+        <button class="btn btn-ghost" id="aboutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>
+          <span data-i18n="about">About</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="user-line" id="userLine"></div>
+  </section>
+
+  <!-- GAME -->
+  <section class="view" id="view-game">
+    <div class="hud">
+      <div class="stat"><div class="num" id="hudLevel">1</div><div class="lbl" data-i18n="level">Level</div></div>
+      <div class="stat"><div class="num" id="hudScore">0</div><div class="lbl" data-i18n="score">Score</div></div>
+      <div class="stat"><div class="num" id="hudSteps">0/4</div><div class="lbl" data-i18n="steps">Steps</div></div>
+    </div>
+    <div class="lives" id="lives" aria-label="Lives"></div>
+    <div class="status" id="statusText"></div>
+    <div class="progress-dots" id="progressDots"></div>
+    <div class="pads locked" id="pads">
+      <button class="pad" data-pad="0" aria-label="Coral pad"><small>1</small></button>
+      <button class="pad" data-pad="1" aria-label="Sky pad"><small>2</small></button>
+      <button class="pad" data-pad="2" aria-label="Sage pad"><small>3</small></button>
+      <button class="pad" data-pad="3" aria-label="Amber pad"><small>4</small></button>
+    </div>
+    <div class="game-actions">
+      <button class="btn btn-ghost" id="quitBtn"><span data-i18n="quit">End game</span></button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="view" id="view-result">
+    <div class="result-hero">
+      <p class="big" data-i18n="gameOver">Well played!</p>
+      <p id="resultMode"></p>
+      <div class="new-best" id="newBestBadge" data-i18n="newBest">New personal best!</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="resLevel">0</div><div class="lbl" data-i18n="levelReached">Level reached</div></div>
+      <div class="stat"><div class="num" id="resScore">0</div><div class="lbl" data-i18n="score">Score</div></div>
+      <div class="stat"><div class="num" id="resBest">0</div><div class="lbl" data-i18n="bestScore">Best score</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="againBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+        <span data-i18n="playAgain">Play again</span>
+      </button>
+      <button class="btn btn-soft" id="shareBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span data-i18n="shareScore">Share my score</span>
+      </button>
+      <button class="btn btn-ghost" id="homeBtn"><span data-i18n="backHome">Back to home</span></button>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section class="view" id="view-leaderboard">
+    <div class="section-head">
+      <button class="back-btn" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 data-i18n="leaderboard">Leaderboard</h2>
+    </div>
+    <div class="card">
+      <p data-i18n="lbNote" style="margin-bottom:8px">Your best games on this device, under your nickname.</p>
+      <ul class="lb-list" id="lbList"></ul>
+      <div class="empty-note" id="lbEmpty" data-i18n="lbEmpty">No games yet. Play your first game and your score will appear here.</div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view" id="view-about">
+    <div class="section-head">
+      <button class="back-btn" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 data-i18n="howToPlay">How to play</h2>
+    </div>
+    <div class="card">
+      <ol class="steps">
+        <li><span class="n">1</span><span data-i18n="step1">Press Start and watch carefully: the pads light up in a sequence of 4.</span></li>
+        <li><span class="n">2</span><span data-i18n="step2">When the pads unlock, tap them in the exact same order from memory.</span></li>
+        <li><span class="n">3</span><span data-i18n="step3">Finish a sequence to level up. Each new level adds one more step, and the playback gets a little faster.</span></li>
+        <li><span class="n">4</span><span data-i18n="step4">A wrong tap costs one of your 3 lives. Lose all 3 and the game ends — your best score is saved.</span></li>
+        <li><span class="n">5</span><span data-i18n="step5">The Daily Challenge gives everyone the same pattern for the day. Play it each day to build your streak.</span></li>
+      </ol>
+      <div class="disclaimer">Independent community game. Not affiliated with, endorsed by, or connected to any company with a similar name.</div>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- i18n ---------- */
+  var STR = {
+    en: {
+      brandSub:"A calm memory game",
+      heroTitle:"Train your memory, one calm tap at a time",
+      heroText:"Watch the colored pads light up, then repeat the pattern from memory. Each level adds one more step.",
+      bestScore:"Best score", bestLevel:"Best level", dayStreak:"Day streak",
+      nicknameLbl:"Your nickname (for the leaderboard)", nicknamePh:"e.g. FocusFox",
+      startGame:"Start game", dailyChallenge:"Daily Challenge",
+      leaderboard:"Leaderboard", about:"About",
+      dailyDone:"Today's challenge completed — nice streak work!",
+      dailyTodo:"Same pattern for everyone today. Give it a try!",
+      playingAs:"Playing as", guest:"Guest player",
+      level:"Level", score:"Score", steps:"Steps",
+      quit:"End game",
+      watch:"Watch the sequence…",
+      yourTurn:"Your turn — repeat it!",
+      great:"Perfect! Next level…",
+      wrong:"Not quite — watch it again.",
+      gameOver:"Well played!",
+      newBest:"New personal best!",
+      levelReached:"Level reached", playAgain:"Play again",
+      shareScore:"Share my score", backHome:"Back to home",
+      lbNote:"Your best games on this device, under your nickname.",
+      lbEmpty:"No games yet. Play your first game and your score will appear here.",
+      howToPlay:"How to play",
+      step1:"Press Start and watch carefully: the pads light up in a sequence of 4.",
+      step2:"When the pads unlock, tap them in the exact same order from memory.",
+      step3:"Finish a sequence to level up. Each new level adds one more step, and the playback gets a little faster.",
+      step4:"A wrong tap costs one of your 3 lives. Lose all 3 and the game ends — your best score is saved.",
+      step5:"The Daily Challenge gives everyone the same pattern for the day. Play it each day to build your streak.",
+      modeNormal:"Classic game", modeDaily:"Daily Challenge",
+      copied:"Score copied — paste it anywhere to share!",
+      copyFail:"Could not copy. Your score: ",
+      shareText:function(level,score){ return "Kaiko Focus — I reached level " + level + " with " + score + " points! Can you beat my memory?"; },
+      getReady:"Get ready…",
+      livesLeft:function(n){ return n + (n===1 ? " life left" : " lives left"); }
+    },
+    ar: {
+      brandSub:"لعبة ذاكرة هادية",
+      heroTitle:"درّب ذاكرتك، لمسة هادية في كل مرة",
+      heroText:"شاهد المربعات الملونة وهي تنوّر، ثم كرّر النمط من ذاكرتك. كل مستوى يضيف خطوة جديدة.",
+      bestScore:"أفضل نتيجة", bestLevel:"أعلى مستوى", dayStreak:"أيام متتالية",
+      nicknameLbl:"اسمك المستعار (للوحة الصدارة)", nicknamePh:"مثال: نجم التركيز",
+      startGame:"ابدأ اللعبة", dailyChallenge:"تحدي اليوم",
+      leaderboard:"لوحة الصدارة", about:"عن اللعبة",
+      dailyDone:"أكملت تحدي اليوم — أحسنت، حافظ على سلسلتك!",
+      dailyTodo:"نفس النمط لكل اللاعبين اليوم. جرّبه!",
+      playingAs:"تلعب باسم", guest:"لاعب زائر",
+      level:"المستوى", score:"النقاط", steps:"الخطوات",
+      quit:"إنهاء اللعبة",
+      watch:"شاهد التسلسل…",
+      yourTurn:"دورك — كرّره!",
+      great:"رائع! المستوى التالي…",
+      wrong:"ليس تمامًا — شاهده مرة أخرى.",
+      gameOver:"أحسنت اللعب!",
+      newBest:"رقم قياسي شخصي جديد!",
+      levelReached:"المستوى الذي وصلت له", playAgain:"العب مرة أخرى",
+      shareScore:"شارك نتيجتي", backHome:"عودة للرئيسية",
+      lbNote:"أفضل ألعابك على هذا الجهاز، باسمك المستعار.",
+      lbEmpty:"لا توجد ألعاب بعد. العب أول لعبة وستظهر نتيجتك هنا.",
+      howToPlay:"طريقة اللعب",
+      step1:"اضغط ابدأ وراقب جيدًا: المربعات تنوّر بتسلسل من 4 خطوات.",
+      step2:"عندما تُفتح المربعات، اضغطها بنفس الترتيب من ذاكرتك.",
+      step3:"أكمل التسلسل لتصعد مستوى. كل مستوى جديد يضيف خطوة، والعرض يصبح أسرع قليلًا.",
+      step4:"الضغطة الخاطئة تكلّفك واحدة من 3 محاولات. اخسرها كلها وتنتهي اللعبة — وأفضل نتيجتك تُحفظ.",
+      step5:"تحدي اليوم يعطي كل اللاعبين نفس النمط في ذلك اليوم. العبه كل يوم لبناء سلسلة أيامك.",
+      modeNormal:"لعبة عادية", modeDaily:"تحدي اليوم",
+      copied:"تم نسخ النتيجة — الصقها في أي مكان للمشاركة!",
+      copyFail:"تعذّر النسخ. نتيجتك: ",
+      shareText:function(level,score){ return "لعبة Kaiko Focus — وصلت للمستوى " + level + " وحققت " + score + " نقطة! تقدر تتفوق على ذاكرتي؟"; },
+      getReady:"استعد…",
+      livesLeft:function(n){ return "تبقّى " + n + (n===1 ? " محاولة" : " محاولات"); }
+    }
+  };
+
+  /* ---------- Storage ---------- */
+  var KEY = "kaikoFocus.v1";
+  var store = { bestScore:0, bestLevel:0, streak:0, lastDaily:"", nickname:"", sound:true, lang:"en", board:[] };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var p = JSON.parse(raw); for (var k in store) if (p[k] !== undefined) store[k] = p[k]; }
+  } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+
+  /* ---------- Helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function todayStr(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function yesterdayStr(){ var d = new Date(); d.setDate(d.getDate()-1); return todayStr(d); }
+  function mulberry32(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function seedFromDate(s){ var h = 2166136261; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+  var lang = (store.lang === "ar") ? "ar" : "en";
+  function t(key){ return STR[lang][key]; }
+
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i=0;i<nodes.length;i++){
+      var key = nodes[i].getAttribute("data-i18n");
+      if (STR[lang][key]) nodes[i].textContent = STR[lang][key];
+    }
+    $("nicknameInput").placeholder = t("nicknamePh");
+    $("langBtn").textContent = (lang === "ar") ? "EN" : "عربي";
+    renderHome(); renderBoard(); updateUserLine();
+  }
+
+  /* ---------- Sound (WebAudio) ---------- */
+  var audioCtx = null;
+  var FREQ = [329.63, 392.00, 440.00, 523.25]; /* E4 G4 A4 C5 — soft pentatonic */
+  function beep(i, dur){
+    if (!store.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = FREQ[i];
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.32));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.32) + 0.05);
+    } catch(e){}
+  }
+  function errorTone(){
+    if (!store.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(196, audioCtx.currentTime);
+      o.frequency.linearRampToValueAtTime(147, audioCtx.currentTime + 0.3);
+      g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.34);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.4);
+    } catch(e){}
+  }
+
+  /* ---------- Views ---------- */
+  function show(name){
+    var views = document.querySelectorAll(".view");
+    for (var i=0;i<views.length;i++) views[i].classList.remove("active");
+    $("view-" + name).classList.add("active");
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- Home / stats ---------- */
+  function renderHome(){
+    $("statBestScore").textContent = store.bestScore;
+    $("statBestLevel").textContent = store.bestLevel;
+    $("statStreak").textContent = store.streak;
+    var done = (store.lastDaily === todayStr());
+    $("dailyNote").textContent = done ? t("dailyDone") : t("dailyTodo");
+  }
+  var piUser = null;
+  function updateUserLine(){
+    var el = $("userLine");
+    if (piUser && piUser.username) el.textContent = t("playingAs") + ": @" + piUser.username;
+    else if (store.nickname) el.textContent = t("playingAs") + ": " + store.nickname;
+    else el.textContent = t("guest");
+  }
+
+  /* ---------- Leaderboard ---------- */
+  function renderBoard(){
+    var list = $("lbList"); list.innerHTML = "";
+    var board = (store.board || []).slice().sort(function(a,b){ return b.score - a.score; }).slice(0,10);
+    $("lbEmpty").style.display = board.length ? "none" : "block";
+    board.forEach(function(e, idx){
+      var li = document.createElement("li");
+      if (idx === 0) li.className = "top";
+      var rank = document.createElement("span"); rank.className = "lb-rank"; rank.textContent = idx + 1;
+      var mid = document.createElement("div"); mid.style.flex = "1"; mid.style.minWidth = "0";
+      var nm = document.createElement("div"); nm.className = "lb-name"; nm.textContent = e.name || t("guest");
+      var meta = document.createElement("div"); meta.className = "lb-meta";
+      meta.textContent = t("level") + " " + e.level + " · " + e.date + (e.daily ? " · " + t("modeDaily") : "");
+      mid.appendChild(nm); mid.appendChild(meta);
+      var sc = document.createElement("div"); sc.className = "lb-score"; sc.textContent = e.score;
+      li.appendChild(rank); li.appendChild(mid); li.appendChild(sc);
+      list.appendChild(li);
+    });
+  }
+
+  /* ---------- Game state ---------- */
+  var G = null;
+  var timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+  function heartsHTML(){
+    var s = "";
+    for (var i=0;i<3;i++){
+      s += '<svg viewBox="0 0 24 24" class="' + (i < G.lives ? "" : "heart-off") + '"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" fill="' + (i < G.lives ? "#d95f4b" : "#9db3a8") + '" transform="scale(0.92) translate(1,0)"/></svg>';
+    }
+    return s;
+  }
+
+  function renderHUD(){
+    $("hudLevel").textContent = G.level;
+    $("hudScore").textContent = G.score;
+    $("hudSteps").textContent = G.inputIdx + "/" + G.seq.length;
+    $("lives").innerHTML = heartsHTML();
+    var dots = $("progressDots"); dots.innerHTML = "";
+    for (var i=0;i<G.seq.length;i++){
+      var d = document.createElement("i");
+      if (i < G.inputIdx) d.className = "done";
+      else if (i === G.inputIdx && G.phase === "input") d.className = "next";
+      dots.appendChild(d);
+    }
+  }
+  function setStatus(txt, cls){
+    var el = $("statusText");
+    el.textContent = txt;
+    el.className = "status" + (cls ? " " + cls : "");
+  }
+
+  function startGame(mode){
+    var nick = $("nicknameInput").value.trim();
+    if (nick) { store.nickname = nick; save(); }
+    clearTimers();
+    var rng;
+    if (mode === "daily") rng = mulberry32(seedFromDate(todayStr()));
+    else rng = Math.random;
+    G = {
+      mode: mode, rng: rng, seq: [], level: 1, score: 0,
+      lives: 3, inputIdx: 0, phase: "watch", over: false
+    };
+    for (var i=0;i<4;i++) G.seq.push(Math.floor(rng() * 4));
+    show("game");
+    renderHUD();
+    setStatus(t("getReady"));
+    $("pads").classList.add("locked");
+    later(playSequence, 700);
+  }
+
+  function playbackDelay(){
+    return Math.max(300, 640 - (G.level - 1) * 35);
+  }
+  function playSequence(){
+    if (!G || G.over) return;
+    G.phase = "watch"; G.inputIdx = 0;
+    $("pads").classList.add("locked");
+    setStatus(t("watch"));
+    renderHUD();
+    var gap = playbackDelay(), lit = Math.max(220, gap * 0.62);
+    G.seq.forEach(function(padIdx, i){
+      later(function(){ lightPad(padIdx, lit); }, 350 + i * gap);
+    });
+    later(function(){
+      if (!G || G.over) return;
+      G.phase = "input"; G.inputIdx = 0;
+      $("pads").classList.remove("locked");
+      setStatus(t("yourTurn"));
+      renderHUD();
+    }, 350 + G.seq.length * gap + 120);
+  }
+
+  function lightPad(i, ms){
+    var pad = document.querySelector('.pad[data-pad="' + i + '"]');
+    if (!pad) return;
+    pad.classList.add("lit");
+    beep(i, Math.min(0.45, (ms || 300) / 1000));
+    setTimeout(function(){ pad.classList.remove("lit"); }, ms || 300);
+  }
+
+  function onPad(i, el){
+    if (!G || G.over || G.phase !== "input") return;
+    el.classList.add("pressed");
+    setTimeout(function(){ el.classList.remove("pressed"); }, 160);
+    if (i === G.seq[G.inputIdx]) {
+      beep(i, 0.25);
+      G.inputIdx++;
+      G.score += 5;
+      renderHUD();
+      if (G.inputIdx >= G.seq.length) {
+        G.phase = "between";
+        $("pads").classList.add("locked");
+        G.score += G.level * 10;
+        setStatus(t("great"), "good");
+        renderHUD();
+        later(function(){
+          if (!G || G.over) return;
+          G.level++;
+          G.seq.push(Math.floor(G.rng() * 4));
+          renderHUD();
+          playSequence();
+        }, 950);
+      }
+    } else {
+      errorTone();
+      el.classList.add("wrong");
+      setTimeout(function(){ el.classList.remove("wrong"); }, 380);
+      G.lives--;
+      G.phase = "between";
+      $("pads").classList.add("locked");
+      renderHUD();
+      if (G.lives <= 0) {
+        setStatus(t("wrong"), "bad");
+        later(endGame, 800);
+      } else {
+        setStatus(t("wrong") + " " + t("livesLeft")(G.lives), "bad");
+        later(playSequence, 1300);
+      }
+    }
+  }
+
+  function endGame(){
+    if (!G) return;
+    G.over = true;
+    clearTimers();
+    var isNewBest = G.score > store.bestScore;
+    if (G.score > store.bestScore) store.bestScore = G.score;
+    if (G.level > store.bestLevel) store.bestLevel = G.level;
+    /* Daily streak: finishing a daily game marks today as played */
+    if (G.mode === "daily") {
+      var today = todayStr();
+      if (store.lastDaily !== today) {
+        store.streak = (store.lastDaily === yesterdayStr()) ? store.streak + 1 : 1;
+        store.lastDaily = today;
+      }
+    }
+    /* Leaderboard entry */
+    if (G.score > 0) {
+      store.board = store.board || [];
+      store.board.push({
+        name: store.nickname || (piUser && piUser.username) || "",
+        score: G.score, level: G.level,
+        date: todayStr(), daily: G.mode === "daily"
+      });
+      store.board.sort(function(a,b){ return b.score - a.score; });
+      store.board = store.board.slice(0, 10);
+    }
+    save();
+    $("resLevel").textContent = G.level;
+    $("resScore").textContent = G.score;
+    $("resBest").textContent = store.bestScore;
+    $("resultMode").textContent = (G.mode === "daily") ? t("modeDaily") : t("modeNormal");
+    $("newBestBadge").classList.toggle("show", isNewBest && G.score > 0);
+    G.lastMode = G.mode;
+    renderHome(); renderBoard(); updateUserLine();
+    show("result");
+  }
+
+  /* ---------- Share ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  function shareScore(){
+    var level = $("resLevel").textContent, score = $("resScore").textContent;
+    var text = t("shareText")(level, score);
+    function done(){ toast(t("copied")); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); });
+    } else fallbackCopy(text);
+    function fallbackCopy(txt){
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      } catch(e){ toast(t("copyFail") + score); }
+    }
+  }
+
+  /* ---------- Events ---------- */
+  $("startBtn").addEventListener("click", function(){ startGame("normal"); });
+  $("dailyBtn").addEventListener("click", function(){ startGame("daily"); });
+  $("againBtn").addEventListener("click", function(){ startGame(G && G.lastMode === "daily" ? "daily" : "normal"); });
+  $("homeBtn").addEventListener("click", function(){ renderHome(); show("home"); });
+  $("lbBtn").addEventListener("click", function(){ renderBoard(); show("leaderboard"); });
+  $("aboutBtn").addEventListener("click", function(){ show("about"); });
+  $("shareBtn").addEventListener("click", shareScore);
+  $("quitBtn").addEventListener("click", function(){ if (G && !G.over) endGame(); });
+  var backs = document.querySelectorAll("[data-go]");
+  for (var b=0;b<backs.length;b++) backs[b].addEventListener("click", function(){ renderHome(); show(this.getAttribute("data-go")); });
+  var pads = document.querySelectorAll(".pad");
+  for (var p=0;p<pads.length;p++){
+    (function(pad){
+      pad.addEventListener("click", function(){ onPad(parseInt(pad.getAttribute("data-pad"), 10), pad); });
+    })(pads[p]);
+  }
+  $("nicknameInput").addEventListener("change", function(){
+    store.nickname = this.value.trim(); save(); updateUserLine();
+  });
+  $("soundBtn").addEventListener("click", function(){
+    store.sound = !store.sound; save();
+    this.setAttribute("aria-pressed", store.sound ? "true" : "false");
+    if (store.sound) beep(1, 0.2);
+  });
+  $("langBtn").addEventListener("click", function(){
+    lang = (lang === "ar") ? "en" : "ar";
+    store.lang = lang; save();
+    applyLang();
+  });
+
+  /* ---------- Init ---------- */
+  $("soundBtn").setAttribute("aria-pressed", store.sound ? "true" : "false");
+  if (store.nickname) $("nicknameInput").value = store.nickname;
+  applyLang();
+  renderHome(); renderBoard();
+
+  /* ---------- Pi SDK ---------- */
+  function onIncompletePaymentFound(payment){ /* No payments in this game. */ }
+  try {
+    if (window.Pi) {
+      Pi.init({ version: "2.0", sandbox: false });
+      Pi.authenticate(["username"], onIncompletePaymentFound)
+        .then(function(auth){
+          if (auth && auth.user) {
+            piUser = auth.user;
+            if (!store.nickname && auth.user.username) {
+              store.nickname = auth.user.username;
+              $("nicknameInput").value = auth.user.username;
+              save();
+            }
+            updateUserLine();
+          }
+        })
+        .catch(function(){ /* Guest fallback: keep playing without Pi login. */ });
+    }
+  } catch(e){ /* Guest fallback. */ }
+})();
+</script>
+</body>
+</html>
